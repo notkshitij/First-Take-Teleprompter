@@ -12,7 +12,9 @@ body{margin:0}
 #app{height:100dvh;display:flex;flex-direction:column;background:#101113}
 header,footer{padding:12px clamp(12px,3vw,40px);background:#191b1e}
 header{border-bottom:1px solid #383a40}
-footer{display:flex;justify-content:space-between;gap:12px;border-top:1px solid #383a40}
+footer{display:flex;align-items:baseline;gap:12px;border-top:1px solid #383a40}
+footer #status{flex:1;min-width:0}
+.footer-credit{margin-left:auto;white-space:nowrap;color:#c9c9cf}
 .row,.actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
 .top{justify-content:space-between}
 .toolbar{margin-top:10px}
@@ -64,6 +66,7 @@ textarea{width:100%;height:min(48vh,420px);background:#111216;color:inherit;bord
   header,footer{padding:8px 12px;font-size:.875rem}
   header{padding-top:max(8px,env(safe-area-inset-top))}
   footer{padding-bottom:max(8px,env(safe-area-inset-bottom));flex-wrap:wrap;overflow-wrap:anywhere}
+  footer #latest{order:1;flex-basis:100%}
   .row,.actions{gap:6px}
   button,.save{min-height:44px;padding:6px 10px}
   .save{display:inline-flex;align-items:center}
@@ -136,7 +139,11 @@ textarea{width:100%;height:min(48vh,420px);background:#111216;color:inherit;bord
       <div id="script" hidden></div>
     </div>
   </main>
-  <footer><span id="status" role="status">Ready</span><a id="latest" hidden>Save latest video</a></footer>
+  <footer>
+    <span id="status" role="status">Ready</span>
+    <a id="latest" hidden>Save latest video</a>
+    <span class="footer-credit">Powered by Fuudr</span>
+  </footer>
   <dialog id="editor" aria-labelledby="editorTitle">
     <h2 id="editorTitle">Your script</h2>
     <p>Paste or type your script. To color-code speakers, put each speaker’s name followed by a colon on its own line.</p>
