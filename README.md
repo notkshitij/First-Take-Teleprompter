@@ -1,3 +1,5 @@
+<img src="./public/favicon.svg" width="56" height="56" alt="First Take logo">
+
 # First Take
 
 First Take is a browser-based teleprompter for founder introductions, accelerator applications, and other scripted videos. Read a scrolling script alongside your camera preview, record a take, and download it from the same page.
