@@ -4,26 +4,38 @@ First Take is a browser-based teleprompter for founder introductions, accelerato
 
 ## Run locally
 
-Open `index.html` in your browser to use the teleprompter. The app is a single HTML file and requires no build step or dependencies.
-
-If your browser blocks camera or microphone access when opening the file directly, run this command from the project folder and open [http://localhost:8000](http://localhost:8000).
+First Take uses React and Vite. Use these commands from the project folder.
 
 ```sh
-python3 -m http.server 8000 --bind 127.0.0.1
+npm ci
+npm run dev
 ```
+
+Open the local URL printed by Vite, usually [http://localhost:5173](http://localhost:5173). The landing page includes a short product demo. Choose **Open studio** to go to `/studio`, or **Paste your script** to start from the landing page.
 
 ## Record a take
 
-1. Click **Paste your script**, enter your text, and click **Save script**. For speaker color coding, put each speaker’s name on its own line followed by a colon.
-2. Adjust **Text size** and **Speed**. Use **Start scroll** to rehearse with the camera off.
-3. Click **Turn on camera** and allow camera and microphone access. The script starts scrolling when the camera turns on. Use **Back to start** to line up your opening before recording, then resume scrolling when you’re ready.
-4. Click **Record video**, then **Stop recording** when you’re done. Review the take and click **Save video** to download it.
+1. Choose **Paste your script** or **Add script**, enter your text, and select **Save script**. To color-code speakers, put each speaker’s name on its own line followed by a colon.
+2. Adjust **Text size** and **Speed**. On phones, both controls are under **Settings**. Select **Start scroll** to rehearse with the camera off.
+3. Select **Turn on camera** and allow camera and microphone access. A saved script starts scrolling when the camera preview appears. Use **Back to start** to line up your opening.
+4. Select **Record video** and resume scrolling if paused. When you’re done, select **Stop recording**, review the take, and choose **Save video** to download it.
 
-Only camera video and microphone audio are recorded. The teleprompter text is visible if you share the browser tab.
+Recording captures camera video and microphone audio. The script overlay is visible in the studio and can be seen if you share your browser tab. Camera and microphone access requires browser permission and an HTTPS or localhost URL.
 
-## Script history
+## Script history and privacy
 
-The sample script appears when you open or reload First Take. Your saved scripts stay in **Script history** in the same browser. To reopen one, select it in the history list and click **Save script**. In the editor, **Back to sample** returns you to the sample and keeps your saved scripts in history.
+Saved scripts stay in **Script history** in the same browser for the same site address. To reopen one, select it in the history list and choose **Save script**. **Back to sample** switches the active script and keeps your history. Clear the site’s browser data to remove saved scripts.
+
+First Take processes recordings in the browser. Save a take before reloading or closing the page if you want to keep it. The landing page footer links to **How to use**, **Contact us**, and the **Privacy policy**.
+
+## Build and preview
+
+```sh
+npm run build
+npm run preview
+```
+
+The production build is written to `dist/`. Serve that directory as a static site and route `/studio` to `index.html` so direct links and reloads work. The repository includes the rewrite for Vercel.
 
 ## Keyboard shortcuts
 
