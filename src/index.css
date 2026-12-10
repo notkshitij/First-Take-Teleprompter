@@ -598,16 +598,14 @@ textarea{width:100%;height:min(48vh,420px);background:#201d1b;color:inherit;bord
 }
 
 .landing-demo,
-.landing-contact,
-.landing-feedback {
+.landing-contact {
   width: min(100%, 1170px);
   margin-inline: auto;
   margin-top: clamp(36px, 6vw, 80px);
 }
 
 .landing-demo-heading,
-.landing-contact,
-.landing-feedback {
+.landing-contact {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -616,8 +614,7 @@ textarea{width:100%;height:min(48vh,420px);background:#201d1b;color:inherit;bord
 }
 
 .landing-demo h2,
-.landing-contact h2,
-.landing-feedback h2 {
+.landing-contact h2 {
   margin: 0;
   font-size: clamp(1.85rem, 4vw, 3.1rem);
   line-height: 1.02;
@@ -625,8 +622,7 @@ textarea{width:100%;height:min(48vh,420px);background:#201d1b;color:inherit;bord
 }
 
 .landing-demo p,
-.landing-contact p,
-.landing-feedback p {
+.landing-contact p {
   margin: 0;
   color: var(--muted);
   line-height: 1.5;
@@ -646,22 +642,18 @@ textarea{width:100%;height:min(48vh,420px);background:#201d1b;color:inherit;bord
   background: var(--paper);
 }
 
-.landing-contact,
-.landing-feedback {
+.landing-contact {
   align-items: center;
   padding: clamp(24px, 4vw, 52px);
   border: 1px solid var(--rule);
   border-radius: clamp(14px, 2.5vw, 26px);
-  background: #f6eee8;
 }
 
-.landing-contact p,
-.landing-feedback p {
+.landing-contact p {
   margin-top: 10px;
 }
 
-.landing-contact .info-button,
-.landing-feedback .info-button {
+.landing-contact .info-button {
   margin-top: 0;
 }
 
@@ -717,8 +709,7 @@ textarea{width:100%;height:min(48vh,420px);background:#201d1b;color:inherit;bord
     height: clamp(220px, 64vw, 340px);
   }
 
-  .landing-contact .info-button,
-  .landing-feedback .info-button {
+  .landing-contact .info-button {
     width: 100%;
     justify-content: center;
   }

@@ -142,16 +142,6 @@ export function LandingPage({ hasHistory, onOpenEditor }) {
 
         <Guide />
 
-        <section className="landing-contact" id="contact" aria-labelledby="contact-title" tabIndex={-1}>
-          <div>
-            <h2 id="contact-title">Contact us</h2>
-            <p>Need help recording or want to share feedback? Email Fuudr at <a href="mailto:solvers.real@gmail.com">solvers.real@gmail.com</a>.</p>
-          </div>
-          <a className="info-button" href="mailto:solvers.real@gmail.com?subject=First%20Take%20support">
-            Write an email <span aria-hidden="true">↗</span>
-          </a>
-        </section>
-
         <section className="landing-demo" aria-labelledby="demo-title">
           <div className="landing-demo-heading">
             <h2 id="demo-title">See First Take in action.</h2>
@@ -190,12 +180,14 @@ export function LandingPage({ hasHistory, onOpenEditor }) {
           </div>
         </section>
 
-        <section className="landing-feedback" aria-labelledby="feedback-title">
+        <section className="landing-contact" id="contact" aria-labelledby="contact-title" tabIndex={-1}>
           <div>
-            <h2 id="feedback-title">How did your first take go?</h2>
-            <p>Tell us what you recorded and what would make your next take easier.</p>
+            <h2 id="contact-title">Contact us</h2>
+            <p>Need help with a recording or want to tell us how your first take went? Email Fuudr at <a href="mailto:solvers.real@gmail.com">solvers.real@gmail.com</a>.</p>
           </div>
-          <a className="info-button" href="#contact">Share feedback <span aria-hidden="true">↗</span></a>
+          <a className="info-button" href="mailto:solvers.real@gmail.com?subject=First%20Take%20support">
+            Write an email <span aria-hidden="true">↗</span>
+          </a>
         </section>
 
         <SiteFooter />
