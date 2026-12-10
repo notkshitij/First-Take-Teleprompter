@@ -1,60 +1,6 @@
 import { BrandTitle } from './BrandTitle.jsx';
 import { SiteFooter } from './SiteFooter.jsx';
 
-export const infoPages = {
-  help: 'How to use',
-  contact: 'Contact us',
-  privacy: 'Privacy policy',
-};
-
-const contactEmail = 'solvers.real@gmail.com';
-
-function Guide() {
-  return (
-    <>
-      <p className="info-lead">Go from a pasted script to a downloadable take in four steps.</p>
-      <ol className="guide-steps">
-        <li><h2>Add your script</h2><p>Choose <strong>Paste your script</strong> and select <strong>Save script</strong>. For speaker colors, put each speaker’s name on its own line followed by a colon.</p></li>
-        <li><h2>Set your pace</h2><p>Adjust <strong>Text size</strong> and <strong>Speed</strong>, then select <strong>Start scroll</strong> to rehearse with the camera off.</p></li>
-        <li><h2>Record a take</h2><p>Choose <strong>Turn on camera</strong> and grant camera and microphone access. The script starts scrolling. Use <strong>Back to start</strong> to line up your opening, then select <strong>Record video</strong> and resume scrolling when ready.</p></li>
-        <li><h2>Review and save</h2><p>Choose <strong>Stop recording</strong> to review, then <strong>Save video</strong> to download. Your take contains camera video and microphone audio. The script overlay stays in the studio and can be seen if you share your tab.</p></li>
-      </ol>
-      <section className="info-section">
-        <h2>Keyboard shortcuts</h2>
-        <dl className="shortcut-list">
-          <div><dt><kbd>Space</kbd></dt><dd>Start or pause scrolling</dd></div>
-          <div><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Jump between script blocks</dd></div>
-          <div><dt><kbd>Home</kbd> or <kbd>R</kbd></dt><dd>Return to the start</dd></div>
-          <div><dt><kbd>F</kbd></dt><dd>Toggle fullscreen</dd></div>
-        </dl>
-      </section>
-      <section className="info-section">
-        <h2>Camera or microphone blocked?</h2>
-        <p>Open First Take over HTTPS or on localhost. Check the site permissions in your browser and your device’s privacy settings. If the camera is busy, close other apps using it, then try again.</p>
-        <p>Still stuck? <a href="?page=contact">Contact us</a>.</p>
-      </section>
-    </>
-  );
-}
-
-function Contact() {
-  return (
-    <>
-      <p className="info-lead">For recording problems, feedback, or privacy questions, email Fuudr and mention First Take.</p>
-      <div className="contact-card">
-        <h2>Email Fuudr</h2>
-        <p>{contactEmail}</p>
-        <a className="info-button" href={`mailto:${contactEmail}?subject=First%20Take%20support`}>Write an email <span aria-hidden="true">↗</span></a>
-      </div>
-      <section className="info-section">
-        <h2>What to include</h2>
-        <p>Tell us your browser and device, what you were trying to do, and any error message you saw. Leave private scripts and recordings out of your first message.</p>
-        <p>For setup and troubleshooting, see <a href="?page=help">How to use</a>.</p>
-      </section>
-    </>
-  );
-}
-
 function Privacy() {
   return (
     <>
@@ -75,13 +21,13 @@ function Privacy() {
       </section>
       <section className="info-section">
         <h2>Contacting us</h2>
-        <p>If you email us, we receive your email address and the details you choose to share. We use your message to respond. See <a href="?page=contact">Contact us</a> for privacy questions.</p>
+        <p>If you email us, we receive your email address and the details you choose to share. We use your message to respond. See <a href={`${import.meta.env.BASE_URL}#contact`}>Contact us</a> for privacy questions.</p>
       </section>
     </>
   );
 }
 
-export function InfoPage({ page }) {
+export function InfoPage() {
   return (
     <div className="landing info-page">
       <header className="info-header">
@@ -89,10 +35,8 @@ export function InfoPage({ page }) {
         <a className="info-home" href={`${import.meta.env.BASE_URL}studio`}>Back to First Take <span aria-hidden="true">↗</span></a>
       </header>
       <main className="info-content">
-        <h1>{infoPages[page]}</h1>
-        {page === 'help' && <Guide />}
-        {page === 'contact' && <Contact />}
-        {page === 'privacy' && <Privacy />}
+        <h1>Privacy policy</h1>
+        <Privacy />
       </main>
       <SiteFooter />
     </div>

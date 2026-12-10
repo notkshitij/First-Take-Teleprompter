@@ -44,8 +44,8 @@ export function HelpDialog({ open, onClose }) {
       </p>
       <p>Use ↑ and ↓ to jump between paragraphs, Home or R to restart, and F for fullscreen.</p>
       <p className="help-links">
-        <a href="?page=help" target="_blank" rel="noopener">How to use</a>
-        <a href="?page=contact" target="_blank" rel="noopener">Contact us</a>
+        <a href={`${import.meta.env.BASE_URL}#how-to-use`} target="_blank" rel="noopener">How to use</a>
+        <a href={`${import.meta.env.BASE_URL}#contact`} target="_blank" rel="noopener">Contact us</a>
       </p>
       <div className="actions">
         <button id="closeHelp" onClick={onClose}>
