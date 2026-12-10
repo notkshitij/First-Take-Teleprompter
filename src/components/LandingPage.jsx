@@ -5,6 +5,31 @@ import { SiteFooter } from './SiteFooter.jsx';
 import { UseCases } from './UseCases.jsx';
 
 const SPLASH_SEEN_KEY = 'first-take.splash-seen';
+const scrollSections = new Set(['contact', 'how-to-use']);
+
+function clearSectionHash() {
+  if (!window.location.hash) return;
+  const { pathname, search } = window.location;
+  window.history.replaceState(window.history.state, '', pathname + search);
+}
+
+function handleSectionLink(event) {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+  const link = event.target.closest('a[href]');
+  if (!link || link.target || link.origin !== window.location.origin || link.pathname !== window.location.pathname) return;
+
+  const sectionId = link.hash.slice(1);
+  if (!scrollSections.has(sectionId)) return;
+
+  const section = document.getElementById(sectionId);
+  if (!section) return;
+
+  event.preventDefault();
+  clearSectionHash();
+  section.focus({ preventScroll: true });
+  section.scrollIntoView();
+}
 
 const useCaseCards = [
   { name: 'Manish Kumar', description: 'Slow the script down to give your opening line room to breathe.' },
@@ -63,13 +88,18 @@ export function LandingPage({ hasHistory, onOpenEditor }) {
 
   useEffect(() => {
     const anchor = window.location.hash.slice(1);
-    if (anchor) document.getElementById(anchor)?.scrollIntoView();
+    if (!anchor) return;
+    const section = document.getElementById(anchor);
+    if (!section) return;
+
+    if (scrollSections.has(anchor)) clearSectionHash();
+    section.scrollIntoView();
   }, []);
 
   return (
     <>
       {showSplash && <LandingSplash />}
-      <main className="landing" aria-labelledby="landing-title" inert={showSplash}>
+      <main className="landing" aria-labelledby="landing-title" inert={showSplash} onClick={handleSectionLink}>
         <div className="landing-top">
           <h1 className="landing-title" id="landing-title"><BrandTitle wordmark /></h1>
           <nav className="landing-nav" aria-label="First Take">
