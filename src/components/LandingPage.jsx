@@ -31,10 +31,10 @@ function handleSectionLink(event) {
   section.scrollIntoView();
 }
 
-const useCaseCards = [
-  { name: 'Manish Kumar', description: 'Slow the script down to give your opening line room to breathe.' },
-  { name: 'Harsh Agrawal', description: 'Use speaker colors to see whose line is next in a two-person video.' },
-  { name: 'Harleen Kaur', description: 'Rehearse with the camera off to find the right places to pause.' },
+const recordingTips = [
+  'Keep rushing your opening line? Slow the scroll down and give yourself a second to breathe.',
+  'Recording with a co-founder? Give each speaker a color so you can tell whose line is next at a glance.',
+  'Try one dry run with the camera off. It’s easier to figure out where to pause before you hit record.',
 ];
 
 function shouldShowSplash() {
@@ -125,21 +125,6 @@ export function LandingPage({ hasHistory, onOpenEditor }) {
         </section>
         <UseCases />
 
-        <section className="landing-reviews" aria-labelledby="reviews-title">
-          <h2 id="reviews-title">A few ways to use First Take</h2>
-          <ul className="review-grid">
-            {useCaseCards.map(({ name, description }) => (
-              <li className="review-card" key={name}>
-                <p>{description}</p>
-                <div className="review-profile">
-                  <span className="review-avatar" aria-hidden="true" />
-                  <strong>{name}</strong>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-
         <Guide />
 
         <section className="landing-demo" aria-labelledby="demo-title">
@@ -178,6 +163,17 @@ export function LandingPage({ hasHistory, onOpenEditor }) {
               </button>
             )}
           </div>
+        </section>
+
+        <section className="landing-tips" aria-labelledby="recording-tips-title">
+          <h2 id="recording-tips-title">Make each take feel more natural</h2>
+          <ul className="recording-tip-grid">
+            {recordingTips.map((tip) => (
+              <li className="recording-tip" key={tip}>
+                <p>{tip}</p>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section className="landing-contact" id="contact" aria-labelledby="contact-title" tabIndex={-1}>
