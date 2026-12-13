@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { CoffeeDialog } from './components/CoffeeDialog.jsx';
+import { DownloadDialog } from './components/DownloadDialog.jsx';
 import { EditorDialog } from './components/EditorDialog.jsx';
 import { Footer } from './components/Footer.jsx';
 import { Header } from './components/Header.jsx';
@@ -6,8 +8,13 @@ import { HelpDialog } from './components/HelpDialog.jsx';
 import { LandingPage } from './components/LandingPage.jsx';
 import { ReviewDialog } from './components/ReviewDialog.jsx';
 import { Stage } from './components/Stage.jsx';
+import { buildCues } from './utils/buildCues.js';
+import { createRecorder, requestCapture } from './utils/mediaCapture.js';
 import { parseScript } from './utils/scriptParser.js';
 
+const exampleCues = ['The problem we noticed', 'What we built', 'What happens next'];
+
+const DOWNLOAD_PROMPT_KEY = 'first-take.download-prompt-seen';
 const STORAGE_KEY = 'fuudr.teleprompter.script';
 const HISTORY_KEY = 'first-take.script-history';
 
@@ -33,6 +40,9 @@ export default function App() {
       || new URLSearchParams(window.location.search).get('page') === 'studio'
   );
   const [source, setSource] = useState('');
+  const [shortCues, setShortCues] = useState(false);
+  const [exampleOpen, setExampleOpen] = useState(false);
+  const [cueIndex, setCueIndex] = useState(0);
   const [history, setHistory] = useState(loadInitialHistory);
   const [running, setRunning] = useState(false);
   const [fontSize, setFontSize] = useState(
@@ -56,6 +66,9 @@ export default function App() {
   const [draft, setDraft] = useState('');
   const [reviewOpen, setReviewOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [coffeeOpen, setCoffeeOpen] = useState(false);
+  const [downloadTake, setDownloadTake] = useState(null);
+  const downloadPromptSeen = useRef(false);
 
   const appRef = useRef(null);
   const readerRef = useRef(null);
@@ -79,6 +92,18 @@ export default function App() {
   }, [speed]);
 
   const blocks = useMemo(() => parseScript(source), [source]);
+
+  const cues = useMemo(
+    () => (source ? buildCues(source) : exampleOpen ? exampleCues : []),
+    [source, exampleOpen]
+  );
+
+  const moveCue = useCallback(
+    (direction) => {
+      setCueIndex((index) => Math.max(0, Math.min(index + direction, cues.length - 1)));
+    },
+    [cues.length]
+  );
 
   const pause = useCallback((message = 'Paused') => {
     runningRef.current = false;
@@ -111,7 +136,7 @@ export default function App() {
     (hasScriptOverride) => {
       const hasScript = hasScriptOverride ?? Boolean(source);
       const reader = readerRef.current;
-      if (runningRef.current || !hasScript || !reader) return;
+      if (shortCues || runningRef.current || !hasScript || !reader) return;
       if (reader.scrollTop >= reader.scrollHeight - reader.clientHeight - 1) {
         reader.scrollTop = 0;
       }
@@ -122,7 +147,7 @@ export default function App() {
       previousTimeRef.current = undefined;
       frameRef.current = requestAnimationFrame(scrollFrame);
     },
-    [source, scrollFrame]
+    [source, scrollFrame, shortCues]
   );
 
   const toggleScroll = useCallback(() => {
@@ -180,10 +205,7 @@ export default function App() {
     setCameraBusy(true);
     setCaptureStatus('Waiting for camera and microphone permission…');
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { width: { ideal: 1920 }, height: { ideal: 1080 }, aspectRatio: { ideal: 16 / 9 } },
-        audio: true,
-      });
+      const stream = await requestCapture();
       streamRef.current = stream;
       for (const track of stream.getTracks()) {
         track.addEventListener(
@@ -225,10 +247,7 @@ export default function App() {
     if (!stream || recorderRef.current) return;
 
     try {
-      const type = ['video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm'].find((format) =>
-        MediaRecorder.isTypeSupported(format)
-      );
-      const take = type ? new MediaRecorder(stream, { mimeType: type }) : new MediaRecorder(stream);
+      const take = createRecorder(stream);
       const chunks = [];
       let failed = false;
 
@@ -285,6 +304,8 @@ export default function App() {
     (text) => {
       const trimmed = text.trim();
       setSource(trimmed);
+      setExampleOpen(false);
+      setCueIndex(0);
       let saved = false;
       const nextHistory = trimmed
         ? [trimmed, ...history.filter((item) => item !== trimmed)]
@@ -308,6 +329,23 @@ export default function App() {
     },
     [history, reset, startScroll]
   );
+
+  const handleSaveVideo = (event) => {
+    if (!takeUrl || downloadPromptSeen.current) return;
+    try {
+      if (sessionStorage.getItem(DOWNLOAD_PROMPT_KEY)) {
+        downloadPromptSeen.current = true;
+        return;
+      }
+      sessionStorage.setItem(DOWNLOAD_PROMPT_KEY, '1');
+    } catch {
+      // The in-memory flag below covers sessions with storage blocked.
+    }
+    downloadPromptSeen.current = true;
+    event.preventDefault();
+    if (runningRef.current) pause();
+    setDownloadTake({ url: takeUrl, filename: takeFilename });
+  };
 
   const openHelp = () => {
     if (runningRef.current) pause();
@@ -334,7 +372,7 @@ export default function App() {
     const reader = readerRef.current;
     if (!reader) return;
     const observer = new ResizeObserver(() => {
-      setTailPx(Math.max(0, reader.clientHeight * 0.65));
+      setTailPx(Math.max(0, Math.min(reader.clientHeight * 0.65, reader.clientHeight - 150)));
     });
     observer.observe(reader);
     return () => observer.disconnect();
@@ -342,11 +380,17 @@ export default function App() {
 
   useEffect(() => {
     const onKeyDown = (event) => {
-      if (!studioOpen || editorOpen || helpOpen || reviewOpen || event.metaKey || event.ctrlKey || event.altKey) {
+      if (!studioOpen || editorOpen || helpOpen || reviewOpen || coffeeOpen || downloadTake || event.metaKey || event.ctrlKey || event.altKey) {
         return;
       }
-      if (event.target.closest('input, textarea, button, a')) return;
+      if (event.target.closest('input, textarea, [contenteditable]')) return;
       const key = event.key.toLowerCase();
+      if (shortCues && cues.length && ['arrowleft', 'arrowright', 'arrowup', 'arrowdown'].includes(key)) {
+        event.preventDefault();
+        if (!event.repeat) moveCue(key === 'arrowleft' || key === 'arrowup' ? -1 : 1);
+        return;
+      }
+      if (event.target.closest('button, a')) return;
       if (key === ' ') {
         if (!event.repeat) toggleScroll();
       } else if (key === 'r' || key === 'home') {
@@ -370,7 +414,7 @@ export default function App() {
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [studioOpen, editorOpen, helpOpen, reviewOpen, pause, reset, toggleFullscreen, toggleScroll]);
+  }, [studioOpen, editorOpen, helpOpen, reviewOpen, coffeeOpen, downloadTake, shortCues, cues.length, moveCue, pause, reset, toggleFullscreen, toggleScroll]);
 
   useEffect(() => {
     return () => {
@@ -390,6 +434,7 @@ export default function App() {
         <LandingPage
           hasHistory={history.length > 0}
           onOpenEditor={openEditor}
+          onOpenCoffee={() => setCoffeeOpen(true)}
         />
       )}
       <div className="studio" hidden={!studioOpen}>
@@ -404,6 +449,14 @@ export default function App() {
           recordButtonRef={recordButtonRef}
           captureStatus={captureStatus}
           running={running}
+          shortCues={shortCues}
+          onToggleShortCues={(showCues) => {
+            if (showCues === shortCues) return;
+            if (runningRef.current) pause();
+            setShortCues(showCues);
+            setCueIndex(0);
+            setExampleOpen(false);
+          }}
           fontSize={fontSize}
           speed={speed}
           onEditScript={openEditor}
@@ -423,17 +476,36 @@ export default function App() {
           readerRef={readerRef}
           scriptRef={scriptRef}
           blocks={blocks}
+          shortCues={shortCues}
+          cues={cues}
+          cueIndex={cueIndex}
+          onMoveCue={moveCue}
           hasScript={Boolean(source)}
           hasHistory={history.length > 0}
           tailPx={tailPx}
           onOpenEditor={openEditor}
+          onTryExample={() => {
+            setShortCues(true);
+            setCueIndex(0);
+            setExampleOpen(true);
+          }}
           onManualScroll={() => {
             if (runningRef.current) pause();
           }}
           onBlockClick={handleBlockClick}
         />
 
-        <Footer statusText={statusText} takeUrl={takeUrl} takeFilename={takeFilename} />
+        <Footer
+          statusText={statusText}
+          takeUrl={takeUrl}
+          takeFilename={takeFilename}
+          onSaveVideo={handleSaveVideo}
+          isRecording={isRecording}
+          onOpenCoffee={() => {
+            if (runningRef.current) pause();
+            setCoffeeOpen(true);
+          }}
+        />
       </div>
 
       <EditorDialog
@@ -451,6 +523,7 @@ export default function App() {
         open={reviewOpen}
         takeUrl={takeUrl}
         takeFilename={takeFilename}
+        onSaveVideo={handleSaveVideo}
         onBack={() => setReviewOpen(false)}
         onNextTake={() => {
           setReviewOpen(false);
@@ -460,6 +533,9 @@ export default function App() {
       />
 
       <HelpDialog open={helpOpen} onClose={() => setHelpOpen(false)} />
+
+      <DownloadDialog take={downloadTake} onClose={() => setDownloadTake(null)} />
+      <CoffeeDialog open={coffeeOpen} onClose={() => setCoffeeOpen(false)} />
     </div>
   );
 }

@@ -4,6 +4,7 @@ export function ReviewDialog({
   open,
   takeUrl,
   takeFilename,
+  onSaveVideo,
   onBack,
   onNextTake,
 }) {
@@ -56,6 +57,7 @@ export function ReviewDialog({
           className="save"
           href={takeUrl || undefined}
           download={takeFilename || undefined}
+          onClick={onSaveVideo}
         >
           Save video
         </a>

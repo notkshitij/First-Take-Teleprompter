@@ -12,6 +12,8 @@ export function Header({
   recordButtonRef,
   captureStatus,
   running,
+  shortCues,
+  onToggleShortCues,
   fontSize,
   speed,
   onEditScript,
@@ -67,13 +69,22 @@ export function Header({
       </div>
 
       <div className="row toolbar prompt">
-        <button id="play" disabled={!hasScript} onClick={onTogglePlay}>
+        <button id="play" hidden={shortCues} disabled={!hasScript} onClick={onTogglePlay}>
           {running ? 'Pause' : 'Start scroll'}
         </button>
-        <button id="reset" disabled={!hasScript} onClick={onReset}>
+        <button id="reset" hidden={shortCues} disabled={!hasScript} onClick={onReset}>
           Back to start
         </button>
         <button
+          type="button"
+          className="short-cues-toggle"
+          aria-pressed={shortCues}
+          onClick={() => onToggleShortCues(!shortCues)}
+        >
+          Short cues
+        </button>
+        <button
+          hidden={shortCues}
           className="prompt-settings-toggle"
           aria-expanded={settingsOpen}
           aria-controls="prompt-settings"
@@ -81,7 +92,7 @@ export function Header({
         >
           Settings
         </button>
-        <div className="prompt-settings" id="prompt-settings" data-open={settingsOpen}>
+        <div hidden={shortCues} className="prompt-settings" id="prompt-settings" data-open={settingsOpen}>
           <label>
             Text size{' '}
             <input
