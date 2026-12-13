@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { BrandTitle } from './BrandTitle.jsx';
+import { CoffeeDialog } from './CoffeeDialog.jsx';
 import { SiteFooter } from './SiteFooter.jsx';
 
 function Privacy() {
@@ -28,6 +30,8 @@ function Privacy() {
 }
 
 export function InfoPage() {
+  const [coffeeOpen, setCoffeeOpen] = useState(false);
+
   return (
     <div className="landing info-page">
       <header className="info-header">
@@ -38,7 +42,8 @@ export function InfoPage() {
         <h1>Privacy policy</h1>
         <Privacy />
       </main>
-      <SiteFooter />
+      <SiteFooter onOpenCoffee={() => setCoffeeOpen(true)} />
+      <CoffeeDialog open={coffeeOpen} onClose={() => setCoffeeOpen(false)} />
     </div>
   );
 }

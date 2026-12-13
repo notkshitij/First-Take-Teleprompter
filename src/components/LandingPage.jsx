@@ -68,7 +68,7 @@ function LandingSplash() {
   );
 }
 
-export function LandingPage({ hasHistory, onOpenEditor }) {
+export function LandingPage({ hasHistory, onOpenEditor, onOpenCoffee }) {
   const videoRef = useRef(null);
   const [demoStarted, setDemoStarted] = useState(false);
   const [showSplash, setShowSplash] = useState(shouldShowSplash);
@@ -103,7 +103,7 @@ export function LandingPage({ hasHistory, onOpenEditor }) {
         <div className="landing-top">
           <h1 className="landing-title" id="landing-title"><BrandTitle wordmark /></h1>
           <nav className="landing-nav" aria-label="First Take">
-            <a href="#contact">Help</a>
+            <a href="#contact">Say hi</a>
             <a className="studio-link" href={`${import.meta.env.BASE_URL}studio`}>Open studio <span aria-hidden="true">↗</span></a>
           </nav>
         </div>
@@ -186,7 +186,7 @@ export function LandingPage({ hasHistory, onOpenEditor }) {
           </a>
         </section>
 
-        <SiteFooter />
+        <SiteFooter onOpenCoffee={onOpenCoffee} />
       </main>
     </>
   );
