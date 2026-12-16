@@ -44,7 +44,7 @@ test('camera and microphone tracks end when switched off and when leaving studio
   ]);
   for (const action of ['off', 'leave']) {
     await studio.getByRole('button', { name: 'Turn on camera' }).click();
-    await expect(studio.getByText('Camera ready', { exact: true })).toBeVisible();
+    await expect(studio.getByRole('button', { name: 'Record video' })).toBeEnabled();
     await studio.evaluate(() => { window.opener.testTracks = document.querySelector('#camera').srcObject.getTracks(); });
     const trackStates = () => page.evaluate(() => window.testTracks.map(({ kind, readyState }) => `${kind}:${readyState}`).sort());
     expect(await trackStates()).toEqual(['audio:live', 'video:live']);

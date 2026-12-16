@@ -2448,3 +2448,86 @@ textarea {
   text-decoration: none;
   white-space: nowrap;
 }
+
+.background-preview {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: scaleX(-1);
+  background: #090a0b;
+}
+
+.studio .background-option {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+  min-height: 38px;
+  padding-inline: 12px 0;
+  border: 1px solid #dec7b7;
+  border-radius: 12px;
+  background: #fff8f1;
+  color: #74361c;
+  font-size: .82rem;
+  font-weight: 650;
+}
+
+.background-option::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 13px;
+  align-self: center;
+  width: 6px;
+  height: 6px;
+  border-inline-end: 1.5px solid currentColor;
+  border-block-end: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  pointer-events: none;
+}
+
+.background-option select {
+  appearance: none;
+  align-self: stretch;
+  min-width: 0;
+  padding: 7px 30px 7px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: .9rem;
+  cursor: pointer;
+}
+
+.background-option select:disabled {
+  opacity: .6;
+  cursor: default;
+}
+
+.background-option:focus-within {
+  border-color: #9a4923;
+}
+
+@media (max-width: 680px) {
+  .studio .background-option {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    align-content: center;
+    padding: 4px 0 4px 10px;
+  }
+
+  .background-option select {
+    padding: 1px 24px 1px 0;
+  }
+
+  .background-option::after { inset-block-end: 12px; }
+}
+
+.free-recording-hint {
+  text-align: center;
+  padding: 1rem;
+  color: var(--muted);
+}

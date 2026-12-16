@@ -194,7 +194,7 @@ for (const [phone, dismiss] of [[false, false], [true, false], [false, true], [t
 
         await test.step('Enable test camera and microphone and record for three seconds', async () => {
           await page.getByRole('button', { name: 'Turn on camera' }).click();
-          await expect(page.getByText('Camera ready', { exact: true })).toBeVisible();
+          await expect(page.getByRole('button', { name: 'Record video' })).toBeEnabled();
           const preview = page.locator('#camera');
           await expect(preview).toBeVisible();
           const frame = await preview.boundingBox();

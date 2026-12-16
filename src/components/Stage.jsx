@@ -4,6 +4,9 @@ import { SampleScript } from './SampleScript.jsx';
 export function Stage({
   cameraOn,
   cameraRef,
+  backgroundRef,
+  backgroundReady,
+  freeRecording,
   readerRef,
   scriptRef,
   blocks,
@@ -36,7 +39,10 @@ export function Stage({
         playsInline
         aria-label="Mirrored camera preview"
       />
+      <canvas className="background-preview" ref={backgroundRef} hidden={!cameraOn || !backgroundReady} aria-label="Camera with virtual background" />
+      {freeRecording && !cameraOn && <p className="free-recording-hint">Turn on the camera when you’re ready to record.</p>}
       <div
+        hidden={freeRecording}
         id="reader"
         ref={readerRef}
         tabIndex={0}

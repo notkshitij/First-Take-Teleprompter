@@ -6,7 +6,7 @@ const root = resolve('dist');
 const config = JSON.parse(await readFile('vercel.json', 'utf8'));
 const types = {
   '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
-  '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp4': 'video/mp4',
+  '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp4': 'video/mp4', '.wasm': 'application/wasm',
 };
 
 createServer(async (request, response) => {

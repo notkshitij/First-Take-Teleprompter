@@ -8,6 +8,11 @@ export function Header({
   cameraBusy,
   cameraButtonRef,
   isRecording,
+  background,
+  onBackgroundChange,
+  freeRecording,
+  onToggleFreeRecording,
+  recordBusy,
   recordDisabled,
   recordButtonRef,
   captureStatus,
@@ -63,12 +68,25 @@ export function Header({
         >
           {isRecording ? 'Stop recording' : 'Record video'}
         </button>
+        <button type="button" aria-pressed={freeRecording} onClick={onToggleFreeRecording}>
+          No script
+        </button>
+        <label className="background-option">
+          <span>Background</span>
+          <select value={background} disabled={isRecording || recordBusy} onChange={(event) => onBackgroundChange(event.target.value)}>
+            <option value="original">Original</option>
+            <option value="blur">Blur</option>
+            <option value="cream">Warm cream</option>
+            <option value="dusk">Soft dusk</option>
+            <option value="sage">Sage</option>
+          </select>
+        </label>
         <span id="captureStatus" role="status">
           {captureStatus}
         </span>
       </div>
 
-      <div className="row toolbar prompt">
+      <div className="row toolbar prompt" hidden={freeRecording}>
         <button id="play" hidden={shortCues} disabled={!hasScript} onClick={onTogglePlay}>
           {running ? 'Pause' : 'Start scroll'}
         </button>

@@ -54,6 +54,12 @@ export default function App() {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [tailPx, setTailPx] = useState(0);
 
+  const [background, setBackground] = useState('original');
+  const [backgroundReady, setBackgroundReady] = useState(false);
+  const [backgroundError, setBackgroundError] = useState(false);
+  const [freeRecording, setFreeRecording] = useState(false);
+  const backgroundRef = useRef(null);
+
   const [cameraOn, setCameraOn] = useState(false);
   const [cameraBusy, setCameraBusy] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
@@ -136,7 +142,7 @@ export default function App() {
     (hasScriptOverride) => {
       const hasScript = hasScriptOverride ?? Boolean(source);
       const reader = readerRef.current;
-      if (shortCues || runningRef.current || !hasScript || !reader) return;
+      if (freeRecording || shortCues || runningRef.current || !hasScript || !reader) return;
       if (reader.scrollTop >= reader.scrollHeight - reader.clientHeight - 1) {
         reader.scrollTop = 0;
       }
@@ -147,7 +153,7 @@ export default function App() {
       previousTimeRef.current = undefined;
       frameRef.current = requestAnimationFrame(scrollFrame);
     },
-    [source, scrollFrame, shortCues]
+    [source, scrollFrame, freeRecording, shortCues]
   );
 
   const toggleScroll = useCallback(() => {
@@ -221,7 +227,7 @@ export default function App() {
       if (cameraRef.current) cameraRef.current.srcObject = stream;
       setCameraOn(true);
       setCaptureStatus(
-        window.MediaRecorder ? 'Camera ready' : 'Recording unavailable in this browser'
+        window.MediaRecorder ? '' : 'Recording unavailable in this browser'
       );
       reset();
       if (!source) setStatusText('Add a script to start scrolling.');
@@ -238,6 +244,28 @@ export default function App() {
     }
   }, [closeCamera, reset, source, startScroll, stopRecording]);
 
+  useEffect(() => {
+    setBackgroundReady(false);
+    setBackgroundError(false);
+    if (!cameraOn || background === 'original') return;
+    const controller = new AbortController();
+    const fail = () => {
+      if (!controller.signal.aborted) {
+        setBackgroundError(true);
+        setBackgroundReady(false);
+      }
+    };
+    import('./utils/virtualBackground.js')
+      .then(({ startVirtualBackground }) => {
+        if (!controller.signal.aborted) return startVirtualBackground(
+          cameraRef.current, backgroundRef.current, background, controller.signal,
+          () => setBackgroundReady(true), fail
+        );
+      })
+      .catch(fail);
+    return () => controller.abort();
+  }, [background, cameraOn]);
+
   const handleToggleRecord = useCallback(() => {
     if (recorderRef.current?.state === 'recording') {
       stopRecording();
@@ -246,8 +274,16 @@ export default function App() {
     const stream = streamRef.current;
     if (!stream || recorderRef.current) return;
 
+    if (background !== 'original' && !backgroundReady) return;
+    let backgroundTrack;
     try {
-      const take = createRecorder(stream);
+      if (background !== 'original') {
+        [backgroundTrack] = backgroundRef.current.captureStream(30).getVideoTracks();
+        if (!backgroundTrack) throw new Error('Background recording unavailable');
+      }
+      const take = createRecorder(backgroundTrack
+        ? new MediaStream([backgroundTrack, ...stream.getAudioTracks()])
+        : stream);
       const chunks = [];
       let failed = false;
 
@@ -258,6 +294,7 @@ export default function App() {
         failed = true;
       };
       take.onstop = () => {
+        backgroundTrack?.stop();
         recorderRef.current = null;
         setIsRecording(false);
         setRecordBusy(false);
@@ -290,9 +327,10 @@ export default function App() {
       setIsRecording(true);
       setCaptureStatus('● Recording video and audio');
     } catch {
+      backgroundTrack?.stop();
       setCaptureStatus('Recording could not start. Try desktop Chrome.');
     }
-  }, [closeCamera, stopRecording]);
+  }, [background, backgroundReady, closeCamera, stopRecording]);
 
   const openEditor = useCallback(() => {
     if (runningRef.current) pause();
@@ -445,9 +483,22 @@ export default function App() {
           cameraBusy={cameraBusy}
           cameraButtonRef={cameraButtonRef}
           isRecording={isRecording}
-          recordDisabled={!cameraOn || !window.MediaRecorder || recordBusy}
+          recordDisabled={!cameraOn || !window.MediaRecorder || recordBusy || (!isRecording && background !== 'original' && !backgroundReady)}
+          recordBusy={recordBusy}
+          background={background}
+          onBackgroundChange={(value) => {
+            setBackgroundReady(false);
+            setBackground(value);
+          }}
+          freeRecording={freeRecording}
+          onToggleFreeRecording={() => {
+            if (runningRef.current) pause();
+            setFreeRecording(!freeRecording);
+          }}
           recordButtonRef={recordButtonRef}
-          captureStatus={captureStatus}
+          captureStatus={backgroundError
+            ? 'Background unavailable. Choose Original to record.'
+            : cameraOn && background !== 'original' && !backgroundReady ? 'Loading background…' : captureStatus}
           running={running}
           shortCues={shortCues}
           onToggleShortCues={(showCues) => {
@@ -473,6 +524,9 @@ export default function App() {
         <Stage
           cameraOn={cameraOn}
           cameraRef={cameraRef}
+          backgroundRef={backgroundRef}
+          backgroundReady={backgroundReady}
+          freeRecording={freeRecording}
           readerRef={readerRef}
           scriptRef={scriptRef}
           blocks={blocks}
